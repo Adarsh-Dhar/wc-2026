@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: WC2026 Fan Concierge API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: Chat operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /chat:
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send a chat message to the fan concierge
+      description: Sends a message and conversation history to the AI concierge, returns a reply in the fan's language
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: AI reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatReply"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/suggested-questions:
+    get:
+      operationId: getSuggestedQuestions
+      tags: [chat]
+      summary: Get suggested starter questions
+      description: Returns a list of suggested questions in multiple languages
+      responses:
+        "200":
+          description: List of suggested questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestedQuestions"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +83,73 @@ components:
       required:
         - status
 
+    ChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+      required:
+        - role
+        - content
+
+    ChatInput:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        sessionId:
+          type: ["string", "null"]
+      required:
+        - message
+        - history
+
+    ChatReply:
+      type: object
+      properties:
+        reply:
+          type: string
+        detectedLanguage:
+          type: string
+        sessionId:
+          type: string
+      required:
+        - reply
+        - detectedLanguage
+        - sessionId
+
+    SuggestedQuestions:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+              category:
+                type: string
+              language:
+                type: string
+            required:
+              - text
+              - category
+              - language
+      required:
+        - questions
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

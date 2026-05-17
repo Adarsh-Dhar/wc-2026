@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import { buildKnowledgeBaseContext } from "../knowledge/index";
 import { z } from "zod";
 
@@ -10,7 +10,7 @@ if (!GEMINI_API_KEY) {
   throw new Error("GEMINI_API_KEY environment variable is required");
 }
 
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 const knowledgeBase = buildKnowledgeBaseContext();
 
@@ -92,47 +92,46 @@ router.post("/chat", async (req, res) => {
   }
 
   const { message, history } = parseResult.data;
-  const sessionId = parseResult.data.sessionId ?? `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  const sessionId =
+    parseResult.data.sessionId ??
+    `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
-    systemInstruction: SYSTEM_PROMPT,
-  });
-
-  const geminiHistory = history.map((msg) => ({
-    role: msg.role === "assistant" ? "model" : "user",
-    parts: [{ text: msg.content }],
-  }));
+  // Build contents array: prior history + new user message
+  const contents = [
+    ...history.map((msg) => ({
+      role: msg.role === "assistant" ? "model" : "user",
+      parts: [{ text: msg.content }],
+    })),
+    { role: "user", parts: [{ text: message }] },
+  ];
 
   const MAX_RETRIES = 3;
   let lastErr: unknown;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const chat = model.startChat({
-        history: geminiHistory,
-        generationConfig: {
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents,
+        config: {
+          systemInstruction: SYSTEM_PROMPT,
           maxOutputTokens: 1024,
           temperature: 0.7,
         },
       });
 
-      const result = await chat.sendMessage(message);
-      const reply = result.response.text();
+      const reply = response.text ?? "";
       const detectedLanguage = detectLanguage(message);
 
       return res.json({ reply, detectedLanguage, sessionId });
     } catch (err) {
       lastErr = err;
-      const status = (err as { status?: number }).status;
+      const status = (err as { status?: number; code?: number }).status ?? (err as { status?: number; code?: number }).code;
 
       if (status === 429 && attempt < MAX_RETRIES) {
-        // Extract retryDelay from error details (e.g. "19s")
-        const details = (err as { errorDetails?: { "@type": string; retryDelay?: string }[] }).errorDetails ?? [];
-        const retryInfo = details.find((d) => d["@type"]?.includes("RetryInfo"));
-        const delaySec = retryInfo?.retryDelay
-          ? parseInt(retryInfo.retryDelay.replace("s", ""), 10)
-          : (attempt + 1) * 15;
+        const msg = (err as { message?: string }).message ?? "";
+        const delayMatch = msg.match(/retry.*?(\d+)s/i);
+        const delaySec = delayMatch ? parseInt(delayMatch[1], 10) : (attempt + 1) * 20;
         const waitMs = Math.min(delaySec * 1000, 60_000);
 
         req.log.warn({ attempt, waitMs }, "Gemini 429 — retrying after delay");
@@ -145,17 +144,16 @@ router.post("/chat", async (req, res) => {
   }
 
   req.log.error({ err: lastErr }, "Gemini API error");
-  const status = (lastErr as { status?: number }).status;
+  const status = (lastErr as { status?: number; code?: number }).status ?? (lastErr as { status?: number; code?: number }).code;
   if (status === 429) {
     return res.status(429).json({
-      error: "The AI is busy right now due to high demand. Please wait 30–60 seconds and try again.",
+      error: "The AI is busy right now. Please wait 30–60 seconds and try again.",
     });
   }
   return res.status(500).json({ error: "Failed to get a response from the AI. Please try again." });
 });
 
 function detectLanguage(text: string): string {
-  // Basic heuristics for common scripts
   if (/[\u0600-\u06FF]/.test(text)) return "ar";
   if (/[\u4E00-\u9FFF]/.test(text)) return "zh";
   if (/[\u3040-\u309F\u30A0-\u30FF]/.test(text)) return "ja";
@@ -164,7 +162,6 @@ function detectLanguage(text: string): string {
   if (/[\u0900-\u097F]/.test(text)) return "hi";
   if (/[\u0E00-\u0E7F]/.test(text)) return "th";
 
-  // Latin-script heuristics
   const lower = text.toLowerCase();
   if (/\b(el|la|los|las|es|son|están|cómo|qué|cuándo|dónde|que|con|por|para)\b/.test(lower)) return "es";
   if (/\b(le|la|les|est|sont|avec|pour|que|et|en|au|du|des)\b/.test(lower)) return "fr";

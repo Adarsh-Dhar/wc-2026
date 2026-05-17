@@ -94,40 +94,64 @@ router.post("/chat", async (req, res) => {
   const { message, history } = parseResult.data;
   const sessionId = parseResult.data.sessionId ?? `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
-  try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.0-flash",
-      systemInstruction: SYSTEM_PROMPT,
-    });
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.0-flash",
+    systemInstruction: SYSTEM_PROMPT,
+  });
 
-    const geminiHistory = history.map((msg) => ({
-      role: msg.role === "assistant" ? "model" : "user",
-      parts: [{ text: msg.content }],
-    }));
+  const geminiHistory = history.map((msg) => ({
+    role: msg.role === "assistant" ? "model" : "user",
+    parts: [{ text: msg.content }],
+  }));
 
-    const chat = model.startChat({
-      history: geminiHistory,
-      generationConfig: {
-        maxOutputTokens: 1024,
-        temperature: 0.7,
-      },
-    });
+  const MAX_RETRIES = 3;
+  let lastErr: unknown;
 
-    const result = await chat.sendMessage(message);
-    const reply = result.response.text();
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const chat = model.startChat({
+        history: geminiHistory,
+        generationConfig: {
+          maxOutputTokens: 1024,
+          temperature: 0.7,
+        },
+      });
 
-    // Simple language detection heuristic (Gemini handles real detection in the response)
-    const detectedLanguage = detectLanguage(message);
+      const result = await chat.sendMessage(message);
+      const reply = result.response.text();
+      const detectedLanguage = detectLanguage(message);
 
-    res.json({
-      reply,
-      detectedLanguage,
-      sessionId,
-    });
-  } catch (err) {
-    req.log.error({ err }, "Gemini API error");
-    res.status(500).json({ error: "Failed to get response from AI. Please try again." });
+      return res.json({ reply, detectedLanguage, sessionId });
+    } catch (err) {
+      lastErr = err;
+      const status = (err as { status?: number }).status;
+
+      if (status === 429 && attempt < MAX_RETRIES) {
+        // Extract retryDelay from error details (e.g. "19s")
+        const details = (err as { errorDetails?: { "@type": string; retryDelay?: string }[] }).errorDetails ?? [];
+        const retryInfo = details.find((d) => d["@type"]?.includes("RetryInfo"));
+        const delaySec = retryInfo?.retryDelay
+          ? parseInt(retryInfo.retryDelay.replace("s", ""), 10)
+          : (attempt + 1) * 15;
+        const waitMs = Math.min(delaySec * 1000, 60_000);
+
+        req.log.warn({ attempt, waitMs }, "Gemini 429 — retrying after delay");
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+
+      break;
+    }
   }
+
+  req.log.error({ err: lastErr }, "Gemini API error");
+  const status = (lastErr as { status?: number }).status;
+  if (status === 429) {
+    return res.status(429).json({
+      error: "The AI is busy right now due to high demand. Please wait 30–60 seconds and try again.",
+    });
+  }
+  return res.status(500).json({ error: "Failed to get a response from the AI. Please try again." });
 });
 
 function detectLanguage(text: string): string {

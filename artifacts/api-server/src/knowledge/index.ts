@@ -5,34 +5,26 @@ import { schedule, allTeams } from "./schedule";
 import { broadcast, ticketing } from "./broadcast";
 
 export function buildKnowledgeBaseContext(): string {
-  return `
-# FIFA WORLD CUP 2026 — COMPLETE KNOWLEDGE BASE
+  return `# FIFA WORLD CUP 2026 KNOWLEDGE BASE
+TOURNAMENT: June 11–July 19 2026. Hosts: USA, Canada, Mexico. 48 teams, 104 matches, Groups A-L (4 teams each), top 2 + 8 best 3rd-place → Round of 32. Final: July 19 at MetLife Stadium NJ.
 
-## TOURNAMENT OVERVIEW
-- Dates: June 11 – July 19, 2026
-- Host Countries: United States, Canada, Mexico
-- Teams: 48 teams, 104 matches
-- Format: Groups A-L (4 teams each), top 2 from each group + 8 best 3rd-place teams advance to Round of 32
-- The Final is on July 19, 2026 at MetLife Stadium, New Jersey
+## SCHEDULE
+${JSON.stringify(schedule)}
 
-## SCHEDULE HIGHLIGHTS
-${JSON.stringify(schedule, null, 2)}
+## TEAMS (48)
+${JSON.stringify(allTeams)}
 
-## ALL 48 TEAMS
-${JSON.stringify(allTeams, null, 2)}
+## STADIUMS (16)
+${JSON.stringify(stadiums)}
 
-## 16 STADIUMS — FULL DETAILS
-${JSON.stringify(stadiums, null, 2)}
+## VISA & TRAVEL
+${JSON.stringify(visaInfo)}
 
-## VISA & TRAVEL RESTRICTIONS — CRITICAL INFORMATION
-${JSON.stringify(visaInfo, null, 2)}
+## FAN FESTS & EMERGENCIES
+${JSON.stringify(fanFests)}
+${JSON.stringify(emergencyContacts)}
 
-## FAN FESTIVALS & EMERGENCY CONTACTS
-${JSON.stringify(fanFests, null, 2)}
-${JSON.stringify(emergencyContacts, null, 2)}
-
-## BROADCAST & TICKETING INFORMATION
-${JSON.stringify(broadcast, null, 2)}
-${JSON.stringify(ticketing, null, 2)}
-`;
+## BROADCAST & TICKETS
+${JSON.stringify(broadcast)}
+${JSON.stringify(ticketing)}`;
 }

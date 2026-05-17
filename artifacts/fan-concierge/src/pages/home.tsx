@@ -62,6 +62,15 @@ export default function Home() {
         if (reply.detectedLanguage) {
           setDetectedLanguage(reply.detectedLanguage);
         }
+      },
+      onError: (err: unknown) => {
+        const isQuota =
+          (err instanceof Error && (err.message.includes("429") || err.message.toLowerCase().includes("quota"))) ||
+          (typeof err === "object" && err !== null && "status" in err && (err as { status: number }).status === 429);
+        const errorText = isQuota
+          ? "The AI is currently over its rate limit due to high demand. Please wait 30–60 seconds and try again — your question has been kept."
+          : "Something went wrong reaching the AI. Please try again in a moment.";
+        setMessages(prev => [...prev, { role: "assistant", content: errorText }]);
       }
     });
   };

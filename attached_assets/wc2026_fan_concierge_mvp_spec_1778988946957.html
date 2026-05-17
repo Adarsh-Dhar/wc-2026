@@ -1,0 +1,282 @@
+
+<style>
+*{box-sizing:border-box}
+.sec{padding:1.25rem 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sec:last-child{border-bottom:none}
+.sec-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:0.06em;text-transform:uppercase;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.1rem}
+.card.accent{border:2px solid #534AB7}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);margin-bottom:8px}
+.t-purple{background:#EEEDFE;color:#3C3489}
+.t-teal{background:#E1F5EE;color:#0F6E56}
+.t-amber{background:#FAEEDA;color:#854F0B}
+.t-coral{background:#FAECE7;color:#993C1D}
+.t-blue{background:#E6F1FB;color:#185FA5}
+.t-gray{background:#F1EFE8;color:#5F5E5A}
+.t-green{background:#EAF3DE;color:#3B6D11}
+.ct{font-size:14px;font-weight:500;color:var(--color-text-primary);margin:0 0 5px}
+.cs{font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.5}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin:0 0 3px}
+.step-sub{font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.5}
+.kb-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.kb-row:last-child{border-bottom:none}
+.kb-icon{font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0}
+.kb-label{font-size:13px;font-weight:500;color:var(--color-text-primary);margin:0 0 2px}
+.kb-detail{font-size:12px;color:var(--color-text-secondary);margin:0}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tcard{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.85rem 1rem}
+.t-wk{font-size:11px;color:var(--color-text-tertiary);margin:0 0 4px}
+.t-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin:0 0 6px}
+.t-items{font-size:12px;color:var(--color-text-secondary);margin:0;padding-left:14px}
+.t-items li{margin-bottom:2px}
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:8px 0}
+.fbox{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:12px;color:var(--color-text-primary);white-space:nowrap}
+.farr{font-size:14px;color:var(--color-text-tertiary);padding:0 4px}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:0}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.75rem}
+.m-n{font-size:20px;font-weight:500;color:var(--color-text-primary);margin:0}
+.m-l{font-size:11px;color:var(--color-text-secondary);margin:0}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">2026 World Cup Fan Concierge — MVP Build Spec</h2>
+
+<div class="sec">
+<p class="sec-label">scope at a glance</p>
+<div class="metric-row">
+  <div class="metric"><p class="m-n">1</p><p class="m-l">agent, web widget MVP</p></div>
+  <div class="metric"><p class="m-n">7</p><p class="m-l">knowledge modules</p></div>
+  <div class="metric"><p class="m-n">28</p><p class="m-l">languages supported</p></div>
+  <div class="metric"><p class="m-n">3</p><p class="m-l">weeks to ship</p></div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">architecture — how the agent works</p>
+<div class="flow">
+  <div class="fbox"><i class="ti ti-message-circle" aria-hidden="true" style="font-size:13px;margin-right:5px"></i>Fan asks question</div>
+  <span class="farr">→</span>
+  <div class="fbox"><i class="ti ti-language" aria-hidden="true" style="font-size:13px;margin-right:5px"></i>Detect language</div>
+  <span class="farr">→</span>
+  <div class="fbox"><i class="ti ti-brain" aria-hidden="true" style="font-size:13px;margin-right:5px"></i>Claude classifies intent</div>
+  <span class="farr">→</span>
+  <div class="fbox"><i class="ti ti-database" aria-hidden="true" style="font-size:13px;margin-right:5px"></i>Query knowledge base</div>
+  <span class="farr">→</span>
+  <div class="fbox"><i class="ti ti-world" aria-hidden="true" style="font-size:13px;margin-right:5px"></i>Web search if live data needed</div>
+  <span class="farr">→</span>
+  <div class="fbox"><i class="ti ti-send" aria-hidden="true" style="font-size:13px;margin-right:5px"></i>Reply in fan's language</div>
+</div>
+<p style="font-size:12px;color:var(--color-text-tertiary);margin:6px 0 0">Single Claude API call with a rich system prompt + structured KB injected as context. Web search tool enabled for live scores, breaking news, visa updates.</p>
+</div>
+
+<div class="sec">
+<p class="sec-label">knowledge base — 7 modules to hardcode</p>
+<div class="kb-row">
+  <i class="ti ti-stadium kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">Stadiums (16 venues)</p>
+    <p class="kb-detail">FIFA name, real name, city, country, capacity, matches hosted, transit options, nearest airport, entry rules, prohibited items, parking, fan zones nearby. All 16: MetLife (NJ), AT&T (Dallas), Mercedes-Benz (Atlanta), SoFi (LA), Arrowhead (KC), Hard Rock (Miami), Lincoln Financial (Philly), Gillette (Boston), Lumen Field (Seattle), Levi's (SF), NRG (Houston), Azteca (Mexico City), Akron (Guadalajara), BBVA (Monterrey), BMO Field (Toronto), BC Place (Vancouver).</p>
+  </div>
+</div>
+<div class="kb-row">
+  <i class="ti ti-calendar kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">Full match schedule (104 games)</p>
+    <p class="kb-detail">All groups A–L, every matchday, date + time (ET + local), teams, venue, TV broadcaster. Round of 32 through Final on July 19. Key matches: Mexico vs South Africa (opener, June 11), Brazil vs Morocco (June 13), England vs Croatia (June 17), Argentina vs Algeria (June 16), Final (July 19, MetLife).</p>
+  </div>
+</div>
+<div class="kb-row">
+  <i class="ti ti-users kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">All 48 teams + groups</p>
+    <p class="kb-detail">Group assignments A–L, all match days per team, advancing rules (top 2 + 8 best 3rd place → Round of 32). Debutants: Cape Verde, Curaçao, Jordan, Uzbekistan. Notable: Argentina defending, Norway's first WC since 1998, Iraq's first since 1986.</p>
+  </div>
+</div>
+<div class="kb-row">
+  <i class="ti ti-id-badge kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">Visa & travel restrictions</p>
+    <p class="kb-detail">US travel ban affects 39 countries including Haiti, Iran, Ivory Coast, Senegal (team exemptions exist). Visa bond up to $15,000 for Algeria, Cape Verde, Ivory Coast, Senegal, Tunisia. Canadian/Mexican entry requirements. Cross-border fan travel rules. Embassy contacts per nationality.</p>
+  </div>
+</div>
+<div class="kb-row">
+  <i class="ti ti-bus kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">Transit & getting to stadiums</p>
+    <p class="kb-detail">NJ Transit to MetLife ($150 round trip from Penn Station, ~15 min). Commuter rail to Gillette ($80, 1hr). Miami free transport for ticket holders. Free/cheap transit in Philly ($5), Houston ($5), Atlanta. Shuttle routes, park-and-ride options, taxi/rideshare zones per venue.</p>
+  </div>
+</div>
+<div class="kb-row">
+  <i class="ti ti-map-pin kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">Fan fests & host city info</p>
+    <p class="kb-detail">Official fan fest locations: Liberty State Park (NJ), Fairmount Park (Philly), Fort York & The Bentway (Toronto), East Downtown Houston. Plus fan zones in all 16 cities. Giant screens, live entertainment, free entry. City guides: hotels, food, emergency contacts (911 US/Canada, 911 Mexico), hospitals near each venue.</p>
+  </div>
+</div>
+<div class="kb-row">
+  <i class="ti ti-tv kb-icon" aria-hidden="true"></i>
+  <div>
+    <p class="kb-label">Broadcast & ticketing</p>
+    <p class="kb-detail">USA: FOX (all R16+), Telemundo (92 matches), Peacock (all 104 streaming). FIFA official ticketing at fifa.com/tickets. Dynamic pricing active. Resale on SeatGeek, StubHub. Hospitality via On Location. Ticket delivery via FIFA mobile app only.</p>
+  </div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">what the agent can answer — intent categories</p>
+<div class="grid3">
+  <div class="card">
+    <span class="tag t-teal">Match info</span>
+    <p class="ct">Schedule queries</p>
+    <p class="cs">"When does Japan play?" "What time is the final?" "Which stadium hosts Argentina?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-purple">Stadium help</span>
+    <p class="ct">Venue logistics</p>
+    <p class="cs">"How do I get to MetLife?" "Can I bring a bag?" "Where do I park in Dallas?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-amber">Travel & visa</span>
+    <p class="ct">Entry requirements</p>
+    <p class="cs">"Can Iranians attend?" "Do I need a visa bond?" "How do I get from LA to Dallas?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-coral">Fan fests</span>
+    <p class="ct">Free events</p>
+    <p class="cs">"Where can I watch without a ticket?" "Is there a fan fest in Miami?" "Free events in Toronto?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-blue">Tickets</span>
+    <p class="ct">Buying & pricing</p>
+    <p class="cs">"How do I buy tickets?" "Why are prices so high?" "Is resale legal?" "What's category 1 vs 3?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-gray">Emergency</span>
+    <p class="ct">Safety & contacts</p>
+    <p class="cs">"Emergency number in USA?" "Nearest hospital to Azteca?" "Lost my passport, what do I do?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-green">Broadcast</span>
+    <p class="ct">Where to watch</p>
+    <p class="cs">"Where to watch in my country?" "Is it on free TV?" "Which app can I stream on?"</p>
+  </div>
+  <div class="card">
+    <span class="tag t-teal">Live scores</span>
+    <p class="ct">Real-time data</p>
+    <p class="cs">"What's the score?" "Who scored?" — uses web search tool for live match data.</p>
+  </div>
+  <div class="card">
+    <span class="tag t-purple">Group standings</span>
+    <p class="ct">Tournament progress</p>
+    <p class="cs">"Who's leading Group F?" "Who advances if X draws?" "Best 3rd place so far?"</p>
+  </div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">tech stack — what to build</p>
+<div class="grid2">
+  <div class="card accent">
+    <span class="tag t-purple">Core — build this first</span>
+    <p class="ct">Web widget (React)</p>
+    <p class="cs">Embeddable chat UI. Language auto-detected on first message. Calls your backend which calls Claude API with the full WC knowledge base injected as system context + web search tool enabled.</p>
+    <div class="pill-row">
+      <span class="pill">React</span><span class="pill">Claude API</span><span class="pill">Web search tool</span><span class="pill">Vercel / Railway</span>
+    </div>
+  </div>
+  <div class="card">
+    <span class="tag t-teal">Backend</span>
+    <p class="ct">Node.js API route</p>
+    <p class="cs">Single POST /chat endpoint. Takes message + conversation history + detected language. Builds system prompt with injected KB. Returns Claude's response. Rate limiting per session.</p>
+    <div class="pill-row">
+      <span class="pill">Node.js / Express</span><span class="pill">claude-sonnet-4-6</span><span class="pill">JSON knowledge files</span>
+    </div>
+  </div>
+  <div class="card">
+    <span class="tag t-amber">Knowledge base</span>
+    <p class="ct">Structured JSON files</p>
+    <p class="cs">7 JSON files (one per module). Loaded at server start, injected into system prompt as structured context. No vector DB needed for MVP — fits in Claude's 200K context window easily.</p>
+    <div class="pill-row">
+      <span class="pill">JSON</span><span class="pill">No DB needed</span><span class="pill">~50K tokens total</span>
+    </div>
+  </div>
+  <div class="card">
+    <span class="tag t-blue">Live data</span>
+    <p class="ct">Web search tool</p>
+    <p class="cs">Enable Anthropic's web search tool so Claude can self-serve live scores, breaking visa news, real-time transit updates. No separate sports API needed for MVP.</p>
+    <div class="pill-row">
+      <span class="pill">Anthropic web search</span><span class="pill">Zero extra cost</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">3-week build plan</p>
+<div class="timeline">
+  <div class="tcard">
+    <p class="t-wk">Week 1</p>
+    <p class="t-title">Knowledge base + core agent</p>
+    <ul class="t-items">
+      <li>Build all 7 JSON knowledge files</li>
+      <li>Write system prompt with KB injection</li>
+      <li>Node.js backend + Claude API</li>
+      <li>Language detection logic</li>
+      <li>Test 50 sample questions</li>
+    </ul>
+  </div>
+  <div class="tcard">
+    <p class="t-wk">Week 2</p>
+    <p class="t-title">Web widget + live data</p>
+    <ul class="t-items">
+      <li>React chat widget UI</li>
+      <li>Web search tool integration</li>
+      <li>Multi-turn conversation memory</li>
+      <li>Mobile-responsive design</li>
+      <li>Deploy to Vercel</li>
+    </ul>
+  </div>
+  <div class="tcard">
+    <p class="t-wk">Week 3</p>
+    <p class="t-title">Polish + WhatsApp</p>
+    <ul class="t-items">
+      <li>WhatsApp Business API bot</li>
+      <li>Embed snippet for any site</li>
+      <li>Error handling + fallbacks</li>
+      <li>Rate limiting + abuse filters</li>
+      <li>Demo video + submission</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">out of scope for mvp</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+  <span class="pill">User accounts / login</span>
+  <span class="pill">Trip planner / itinerary builder</span>
+  <span class="pill">Ticket purchasing</span>
+  <span class="pill">Payment integration</span>
+  <span class="pill">Push notifications</span>
+  <span class="pill">Vector DB / RAG</span>
+  <span class="pill">WeChat / KakaoTalk bots</span>
+  <span class="pill">Admin dashboard</span>
+  <span class="pill">Analytics</span>
+</div>
+</div>
+
+<div class="sec">
+<p class="sec-label">start building</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+  <button onclick="sendPrompt('Build the complete system prompt for the WC2026 fan concierge agent with all 7 knowledge modules injected')" style="font-size:13px;padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer">Build the system prompt ↗</button>
+  <button onclick="sendPrompt('Build the Node.js backend API for the WC2026 fan concierge with Claude API integration and web search')" style="font-size:13px;padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer">Build the backend ↗</button>
+  <button onclick="sendPrompt('Build the React web chat widget for the WC2026 fan concierge agent')" style="font-size:13px;padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer">Build the chat widget ↗</button>
+  <button onclick="sendPrompt('Build all 7 JSON knowledge base files for the WC2026 fan concierge: stadiums, schedule, teams, visa, transit, fan fests, broadcast')" style="font-size:13px;padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer">Build the knowledge base ↗</button>
+</div>
+</div>
